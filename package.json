@@ -1,0 +1,10 @@
+{
+  "name": "infriqa-opsmind-ai",
+  "version": "1.0.0",
+  "description": "OpsMind AI — AI Operations Command Center. Design, build and operate AI agent workflows for support and incident teams.",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/logic.test.js",
+    "start": "python3 -m http.server 8000"
+  }
+}
