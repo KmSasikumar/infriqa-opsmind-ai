@@ -110,3 +110,22 @@ tests and verification (headless-browser persistence + workflow-run checks,
 zero console errors) are all in this repo for anyone to audit.
 
 — Sasi Kumar Yadav
+
+## Tools I used — Design → Build → Operate evidence
+
+- **Google Stitch (design):** I generated the "AI Operations Command Center"
+  design system in Stitch (dark obsidian surface, ice-cyan active indicators,
+  semantic severity colours, KPI cards, incident queue, triage panel,
+  workflow pipeline, analytics) and used it as my visual reference:
+  https://stitch.google.com/projects/10558261235413231255
+- **Kiro (spec):** I ran a Kiro "Build with spec" session producing
+  requirements / design / tasks for OpsMind AI (10 requirements with pass/fail
+  criteria, architecture design, 20 ordered tasks):
+  https://app.kiro.dev/session/9ff5443d-a5b7-43ec-b02c-d42348ff3077
+  My working spec is also in `KIRO-SPEC.md`.
+- **Codex / Muse (build):** I built and tested the app with AI coding
+  assistance; all triage logic is unit-tested (`node --test`, 10/10).
+- **Infriqa Studio (operate):** I signed in to Infriqa Studio, created the
+  OpsMind AI session in my Personal workspace and generated the initial
+  architecture revision there (https://infriqa.ai/studio), then shipped the
+  working app at the live URL above.
