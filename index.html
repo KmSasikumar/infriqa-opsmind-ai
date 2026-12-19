@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpsMind AI — AI Operations Command Center</title>
+<meta name="description" content="OpsMind AI: design, build and operate AI agent workflows for support and incident teams. Transparent AI triage, live workflow runs, SLA analytics.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B1220'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%232DD4BF' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%232DD4BF'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <!-- ── Sidebar ─────────────────────────────────────────────── -->
+  <aside class="sidebar" aria-label="Primary">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div><strong>OpsMind AI</strong><small>Operations Command Center</small></div>
+    </div>
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-view="command"><span aria-hidden="true">▦</span> Command Center</button>
+      <button class="nav-item" data-view="triage"><span aria-hidden="true">◎</span> AI Triage</button>
+      <button class="nav-item" data-view="workflow"><span aria-hidden="true">⛓</span> Workflow Studio</button>
+      <button class="nav-item" data-view="analytics"><span aria-hidden="true">▥</span> Analytics</button>
+    </nav>
+    <div class="phase-card">
+      <p class="phase-title">Design → Build → Operate</p>
+      <ol>
+        <li><b>Design</b> the agent workflow</li>
+        <li><b>Build</b> &amp; test a live run</li>
+        <li><b>Operate</b> the queue with SLAs</li>
+      </ol>
+    </div>
+    <div class="sidebar-foot">
+      <span class="dot dot-live" aria-hidden="true"></span> All systems monitored
+      <button class="link-btn" id="resetData">Reset demo data</button>
+    </div>
+  </aside>
+
+  <!-- ── Main ────────────────────────────────────────────────── -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="viewTitle">Command Center</h1>
+        <p id="viewSub">Live incident queue, triaged by AI, operated by your team.</p>
+      </div>
+      <button class="btn btn-primary" id="openCreate">+ New incident</button>
+    </header>
+
+    <!-- Command view -->
+    <section class="view active" id="view-command">
+      <div class="kpis" id="kpis" aria-label="Key metrics"></div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Incident queue</h2>
+          <div class="filters">
+            <label class="sr-only" for="search">Search incidents</label>
+            <input id="search" type="search" placeholder="Search ID, title, team, assignee…">
+            <label class="sr-only" for="fSeverity">Severity</label>
+            <select id="fSeverity"><option>All</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option></select>
+            <label class="sr-only" for="fStatus">Status</label>
+            <select id="fStatus"><option>All</option><option>Open</option><option>In Progress</option><option>Resolved</option></select>
+            <label class="sr-only" for="fCategory">Category</label>
+            <select id="fCategory"><option>All</option></select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="queue">
+            <thead><tr><th>Incident</th><th>Severity</th><th>Category / Team</th><th>Assignee</th><th>SLA</th><th>Status</th><th></th></tr></thead>
+            <tbody id="queueBody"></tbody>
+          </table>
+          <div class="empty" id="queueEmpty" hidden>
+            <p id="queueEmptyText">No incidents match these filters.</p>
+            <button class="btn" id="clearFilters">Clear filters</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Triage view -->
+    <section class="view" id="view-triage">
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Describe the incident</h2>
+          <p class="muted">Paste a customer report. OpsMind classifies category, severity, owning team and SLA — and shows every keyword that drove the decision. No black box.</p>
+          <label class="sr-only" for="triageInput">Incident description</label>
+          <textarea id="triageInput" rows="6" placeholder="e.g. Checkout broken — payment failing for many users, card declined at billing since 9 AM…"></textarea>
+          <div class="row gap">
+            <button class="btn btn-primary" id="runTriage">Run AI triage</button>
+            <button class="btn" id="sampleTriage">Try a sample</button>
+          </div>
+          <div class="samples">
+            <span class="muted">Quick samples:</span>
+            <button class="chip" data-sample="Production down: kubernetes pods crashing in a loop, server down for all users, complete outage">Outage</button>
+            <button class="chip" data-sample="Suspicious phishing email asking staff to reset their password, unauthorized login attempts from unknown IPs">Phishing</button>
+            <button class="chip" data-sample="VPN latency is terrible, packet loss on the gateway, wifi disconnects occasionally for some users">VPN</button>
+            <button class="chip" data-sample="Cosmetic typo on the settings page, fix when convenient">Typo</button>
+          </div>
+        </div>
+        <div class="panel" id="triageResult" aria-live="polite">
+          <h2>Triage verdict</h2>
+          <p class="muted" id="triagePlaceholder">Your verdict will appear here with a full scoring breakdown.</p>
+          <div id="triageBody" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workflow view -->
+    <section class="view" id="view-workflow">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h2>Agent workflow <span class="tag">Design</span></h2></div>
+          <p class="muted">Compose the automation your agents run on every new incident. Reorder with ↑ ↓, add or remove steps — the design is saved automatically.</p>
+          <ol class="steps" id="steps"></ol>
+          <div class="row gap wrap" id="stepPalette" aria-label="Add a step"></div>
+          <p class="warn" id="workflowWarn" hidden></p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Live run <span class="tag tag-build">Build → Operate</span></h2>
+            <button class="btn btn-primary" id="runWorkflow">▶ Run workflow</button>
+          </div>
+          <p class="muted">Runs against the newest open incident and executes each designed step with a live log.</p>
+          <div class="run-meta" id="runMeta">No runs yet this session.</div>
+          <ol class="run-log" id="runLog" aria-live="polite"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Analytics view -->
+    <section class="view" id="view-analytics">
+      <div class="kpis" id="kpisAnalytics"></div>
+      <div class="grid-2">
+        <div class="panel"><h2>Incidents by severity</h2><div id="chartSeverity"></div></div>
+        <div class="panel"><h2>Incidents by category</h2><div id="chartCategory"></div></div>
+        <div class="panel"><h2>SLA compliance</h2><div id="chartSla"></div></div>
+        <div class="panel"><h2>Mean time to resolve</h2><div id="chartMttr"></div></div>
+      </div>
+    </section>
+
+    <footer class="foot">OpsMind AI · Built for the Infriqa hackathon · Data persists locally in your browser</footer>
+  </main>
+</div>
+
+<!-- ── Incident drawer ─────────────────────────────────────── -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+  <button class="icon-btn drawer-close" id="drawerClose" aria-label="Close incident details">✕</button>
+  <div id="drawerBody"></div>
+</aside>
+
+<!-- ── Create incident modal ───────────────────────────────── -->
+<div class="modal" id="createModal" role="dialog" aria-modal="true" aria-labelledby="createTitle" hidden>
+  <form class="modal-card" id="createForm">
+    <h2 id="createTitle">New incident</h2>
+    <label>Title<input name="title" required maxlength="90" placeholder="Short summary"></label>
+    <label>Description<textarea name="description" rows="4" required placeholder="What is happening, who is affected, since when?"></textarea></label>
+    <label>Reporter<input name="reporter" maxlength="40" placeholder="Your name"></label>
+    <p class="muted small">Category, severity, team and SLA are set by AI triage on submit — you can override severity in the drawer afterwards.</p>
+    <div class="row gap end">
+      <button type="button" class="btn" id="cancelCreate">Cancel</button>
+      <button type="submit" class="btn btn-primary">Create &amp; triage</button>
+    </div>
+  </form>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
